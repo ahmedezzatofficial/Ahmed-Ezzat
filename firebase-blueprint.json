@@ -1,0 +1,315 @@
+{
+  "entities": {
+    "Project": {
+      "title": "Project",
+      "description": "A portfolio project",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "titleAr": { "type": "string" },
+        "category": { "type": "string" },
+        "categoryAr": { "type": "string" },
+        "image": { "type": "string" },
+        "description": { "type": "string" },
+        "descriptionAr": { "type": "string" },
+        "challenge": { "type": "string" },
+        "challengeAr": { "type": "string" },
+        "solution": { "type": "string" },
+        "solutionAr": { "type": "string" },
+        "colors": { "type": "array", "items": { "type": "string" } },
+        "fonts": { "type": "array", "items": { "type": "string" } },
+        "gallery": { "type": "array", "items": { "type": "string" } },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "title", "category", "image"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "A service offered",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "titleAr": { "type": "string" },
+        "description": { "type": "string" },
+        "descriptionAr": { "type": "string" },
+        "icon": { "type": "string" },
+        "image": { "type": "string" },
+        "priceUsd": { "type": "string" },
+        "priceEgp": { "type": "string" },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["title", "description", "icon"]
+    },
+    "Article": {
+      "title": "Article",
+      "description": "A blog post or article",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "titleAr": { "type": "string" },
+        "content": { "type": "string" },
+        "contentAr": { "type": "string" },
+        "image": { "type": "string" },
+        "category": { "type": "string" },
+        "categoryAr": { "type": "string" },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "title", "content"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "A product for sale",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "nameAr": { "type": "string" },
+        "price": { "type": "number" },
+        "image": { "type": "string" },
+        "stock": { "type": "number" },
+        "description": { "type": "string" },
+        "descriptionAr": { "type": "string" },
+        "category": { "type": "string" },
+        "categoryAr": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "name", "price"]
+    },
+    "Page": {
+      "title": "Page",
+      "description": "A dynamic website page",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string" },
+        "title": { "type": "string" },
+        "titleAr": { "type": "string" },
+        "content": { "type": "string" },
+        "contentAr": { "type": "string" },
+        "image": { "type": "string" },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["slug", "title", "content"]
+    },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "User account information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "editor", "viewer"] }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "SocialLink": {
+      "title": "Social Link",
+      "description": "A social media or contact link",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string" },
+        "labelAr": { "type": "string" },
+        "value": { "type": "string" },
+        "icon": { "type": "string" },
+        "order": { "type": "number" }
+      },
+      "required": ["label", "value"]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "A client review",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "nameAr": { "type": "string" },
+        "role": { "type": "string" },
+        "roleAr": { "type": "string" },
+        "content": { "type": "string" },
+        "contentAr": { "type": "string" },
+        "avatar": { "type": "string" },
+        "order": { "type": "number" }
+      },
+      "required": ["name", "role", "content"]
+    },
+    "Partner": {
+      "title": "Partner",
+      "description": "A partner or client logo",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "nameAr": { "type": "string" },
+        "logo": { "type": "string" },
+        "order": { "type": "number" }
+      },
+      "required": ["id", "name", "logo"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "A category for content",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "nameAr": { "type": "string" },
+        "type": { "type": "string", "enum": ["project", "article", "product"] }
+      },
+      "required": ["id", "name", "type"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "A contact form message",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "status": { "type": "string", "enum": ["unread", "read"] }
+      },
+      "required": ["name", "email", "subject", "message", "createdAt", "status"]
+    },
+    "MediaAsset": {
+      "title": "Media Asset",
+      "description": "An uploaded media file",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "url": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "size": { "type": "number" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "url", "name", "type"]
+    },
+    "HeroContent": {
+      "title": "Hero Content",
+      "description": "Content for the hero section",
+      "type": "object",
+      "properties": {
+        "badge": { "type": "string" },
+        "badgeAr": { "type": "string" },
+        "title": { "type": "string" },
+        "titleAr": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "subtitleAr": { "type": "string" },
+        "image": { "type": "string" },
+        "quote": { "type": "string" },
+        "quoteAr": { "type": "string" }
+      }
+    },
+    "AboutContent": {
+      "title": "About Content",
+      "description": "Content for the about section",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "titleAr": { "type": "string" },
+        "description": { "type": "string" },
+        "descriptionAr": { "type": "string" },
+        "image": { "type": "string" },
+        "experienceYears": { "type": "number" }
+      }
+    },
+    "SiteSettings": {
+      "title": "Site Settings",
+      "description": "Global site settings",
+      "type": "object",
+      "properties": {
+        "siteName": { "type": "string" },
+        "logo": { "type": "string" },
+        "favicon": { "type": "string" },
+        "whatsapp": { "type": "string" },
+        "email": { "type": "string" }
+      }
+    },
+    "ThemeSettings": {
+      "title": "Theme Settings",
+      "description": "Visual theme settings",
+      "type": "object",
+      "properties": {
+        "primaryColor": { "type": "string" },
+        "secondaryColor": { "type": "string" },
+        "headingFont": { "type": "string" },
+        "bodyFont": { "type": "string" }
+      }
+    }
+  },
+  "firestore": {
+    "/projects/{projectId}": {
+      "schema": "Project",
+      "description": "Collection of portfolio projects"
+    },
+    "/services/{serviceId}": {
+      "schema": "Service",
+      "description": "Collection of services"
+    },
+    "/articles/{articleId}": {
+      "schema": "Article",
+      "description": "Collection of blog articles"
+    },
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Collection of products"
+    },
+    "/pages/{pageId}": {
+      "schema": "Page",
+      "description": "Collection of dynamic pages"
+    },
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Collection of user profiles"
+    },
+    "/socialLinks/{linkId}": {
+      "schema": "SocialLink",
+      "description": "Collection of social links"
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": "Testimonial",
+      "description": "Collection of client testimonials"
+    },
+    "/partners/{partnerId}": {
+      "schema": "Partner",
+      "description": "Collection of partners"
+    },
+    "/categories/{categoryId}": {
+      "schema": "Category",
+      "description": "Collection of content categories"
+    },
+    "/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Collection of contact messages"
+    },
+    "/media/{assetId}": {
+      "schema": "MediaAsset",
+      "description": "Collection of uploaded media assets"
+    },
+    "/content/hero": {
+      "schema": "HeroContent",
+      "description": "Hero section content"
+    },
+    "/content/about": {
+      "schema": "AboutContent",
+      "description": "About section content"
+    },
+    "/settings/global": {
+      "schema": "SiteSettings",
+      "description": "Global site settings"
+    },
+    "/settings/theme": {
+      "schema": "ThemeSettings",
+      "description": "Theme settings"
+    }
+  }
+}

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ahmed Ezzat | Graphic Designer</title>
+    <script>
+      // Aggressive polyfill for matchMedia and ResizeObserver
+      (function() {
+        if (typeof window === 'undefined') return;
+        
+        // 1. matchMedia Polyfill
+        function applyMatchMediaPolyfill() {
+          const oldMatchMedia = window.matchMedia;
+          window.matchMedia = function(query) {
+            const normalizedQuery = query || '';
+            let mql = null;
+            try {
+              if (typeof oldMatchMedia === 'function') {
+                mql = oldMatchMedia.call(window, normalizedQuery);
+              }
+            } catch (e) {}
+
+            if (!mql || typeof mql !== 'object') {
+              mql = {
+                matches: false,
+                media: normalizedQuery,
+                onchange: null,
+                addListener: function() {},
+                removeListener: function() {},
+                addEventListener: function() {},
+                removeEventListener: function() {},
+                dispatchEvent: function() { return false; }
+              };
+            }
+
+            // Ensure all methods exist and are functions
+            const ensureMethod = (obj, name) => {
+              if (typeof obj[name] !== 'function') {
+                obj[name] = function() {};
+              }
+            };
+
+            ensureMethod(mql, 'addListener');
+            ensureMethod(mql, 'removeListener');
+            ensureMethod(mql, 'addEventListener');
+            ensureMethod(mql, 'removeEventListener');
+            ensureMethod(mql, 'dispatchEvent');
+            
+            return mql;
+          };
+          
+          // Also polyfill MediaQueryList prototype if it exists
+          if (window.MediaQueryList && window.MediaQueryList.prototype) {
+            if (typeof window.MediaQueryList.prototype.addListener !== 'function') {
+              window.MediaQueryList.prototype.addListener = function() {};
+            }
+            if (typeof window.MediaQueryList.prototype.removeListener !== 'function') {
+              window.MediaQueryList.prototype.removeListener = function() {};
+            }
+          }
+        }
+
+        try {
+          const testMql = window.matchMedia ? window.matchMedia('all') : null;
+          if (!window.matchMedia || !testMql || typeof testMql.addListener !== 'function') {
+            applyMatchMediaPolyfill();
+          }
+        } catch (e) {
+          applyMatchMediaPolyfill();
+        }
+
+        // 2. ResizeObserver Polyfill
+        if (typeof window.ResizeObserver === 'undefined') {
+          window.ResizeObserver = function ResizeObserver() {
+            this.observe = function() {};
+            this.unobserve = function() {};
+            this.disconnect = function() {};
+          };
+        }
+        
+        window.___matchMediaPolyfilled = true;
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

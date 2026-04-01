@@ -1,0 +1,327 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: projects
+    // Document ID: {projectId}
+    // Fields:
+    //   - id: string (required)
+    //   - title: string (required)
+    //   - category: string (required)
+    //   - image: string (required)
+    //   - description: string (optional)
+    //   - challenge: string (optional)
+    //   - solution: string (optional)
+    //   - colors: list (optional)
+    //   - fonts: list (optional)
+    //   - gallery: list (optional)
+    //   - order: number (optional)
+    //
+    // Collection: services
+    // Document ID: {serviceId}
+    // Fields:
+    //   - title: string (required)
+    //   - description: string (required)
+    //   - icon: string (required)
+    //   - order: number (optional)
+    //
+    // Collection: socialLinks
+    // Document ID: {linkId}
+    // Fields:
+    //   - label: string (required)
+    //   - value: string (required)
+    //   - icon: string (optional)
+    //   - order: number (optional)
+    //
+    // Collection: partners
+    // Document ID: {partnerId}
+    // Fields:
+    //   - name: string (required)
+    //   - logo: string (required)
+    //   - order: number (optional)
+    //
+    // Collection: testimonials
+    // Document ID: {testimonialId}
+    // Fields:
+    //   - name: string (required)
+    //   - role: string (required)
+    //   - content: string (required)
+    //   - avatar: string (optional)
+    //   - order: number (optional)
+    //
+    // Collection: messages
+    // Document ID: {messageId}
+    // Fields:
+    //   - name: string (required)
+    //   - email: string (required)
+    //   - subject: string (required)
+    //   - message: string (required)
+    //   - createdAt: timestamp (required)
+    //   - status: string (required)
+    //
+    // Collection: articles
+    // Document ID: {articleId}
+    // Fields:
+    //   - id: string (required)
+    //   - title: string (required)
+    //   - content: string (required)
+    //   - image: string (optional)
+    //   - category: string (optional)
+    //   - status: string (required, 'draft' or 'published')
+    //   - createdAt: string (required)
+    //
+    // Collection: products
+    // Document ID: {productId}
+    // Fields:
+    //   - id: string (required)
+    //   - name: string (required)
+    //   - price: number (required)
+    //   - image: string (optional)
+    //   - stock: number (optional)
+    //
+    // Collection: users
+    // Document ID: {userId}
+    // Fields:
+    //   - uid: string (required)
+    //   - email: string (required)
+    //   - role: string (required, 'admin', 'editor', 'viewer')
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (
+          (request.auth.token.email == "ahmed.ezzat.once@gmail.com" && request.auth.token.email_verified == true) ||
+          (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+           get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin')
+        );
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidString(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+        request.resource.data[field].size() >= minLen &&
+        request.resource.data[field].size() <= maxLen;
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidProject(data) {
+      return hasRequiredFields(['id', 'title', 'category', 'image']) &&
+             isValidString('id', 1, 50) &&
+             isValidString('title', 1, 100) &&
+             isValidString('category', 1, 50) &&
+             isValidString('image', 1, 1500000); // Increased for Base64
+    }
+
+    function isValidService(data) {
+      return hasRequiredFields(['title', 'description', 'icon']) &&
+             isValidString('title', 1, 100) &&
+             isValidString('description', 1, 1000) &&
+             isValidString('icon', 1, 100) &&
+             (!('image' in data) || isValidString('image', 1, 1500000)) &&
+             (!('priceUsd' in data) || data.priceUsd is string) &&
+             (!('priceEgp' in data) || data.priceEgp is string);
+    }
+
+    function isValidSocialLink(data) {
+      return hasRequiredFields(['label', 'value']) &&
+             isValidString('label', 1, 100) &&
+             isValidString('value', 1, 1000);
+    }
+
+    function isValidPartner(data) {
+      return hasRequiredFields(['name', 'logo']) &&
+             isValidString('name', 1, 200) &&
+             isValidString('logo', 1, 1500000); // Increased for Base64
+    }
+
+    function isValidTestimonial(data) {
+      return hasRequiredFields(['name', 'role', 'content']) &&
+             isValidString('name', 1, 200) &&
+             isValidString('role', 1, 200) &&
+             isValidString('content', 1, 2000);
+    }
+
+    function isValidMessage(data) {
+      return hasRequiredFields(['name', 'email', 'subject', 'message', 'createdAt', 'status']) &&
+             isValidString('name', 1, 100) &&
+             isValidEmail(data.email) &&
+             isValidString('subject', 1, 200) &&
+             isValidString('message', 1, 5000) &&
+             data.createdAt is timestamp &&
+             data.status in ['unread', 'read'];
+    }
+
+    function isValidArticle(data) {
+      return hasRequiredFields(['id', 'title', 'content', 'status', 'createdAt']) &&
+             isValidString('id', 1, 100) &&
+             isValidString('title', 1, 200) &&
+             isValidString('content', 1, 50000) &&
+             data.status in ['draft', 'published'];
+    }
+
+    function isValidProduct(data) {
+      return hasRequiredFields(['id', 'name', 'price']) &&
+             isValidString('id', 1, 100) &&
+             isValidString('name', 1, 200) &&
+             data.price is number && data.price >= 0;
+    }
+
+    function isValidUser(data) {
+      return hasRequiredFields(['uid', 'email', 'role']) &&
+             data.role in ['admin', 'editor', 'viewer'] &&
+             isValidEmail(data.email);
+    }
+
+    function isValidMediaAsset(data) {
+      return hasRequiredFields(['id', 'url', 'name', 'type']) &&
+             isValidString('id', 1, 100) &&
+             isValidString('url', 1, 2000) &&
+             isValidString('name', 1, 500) &&
+             isValidString('type', 1, 100);
+    }
+
+    function isValidPage(data) {
+      return hasRequiredFields(['slug', 'title', 'content']) &&
+             isValidString('slug', 1, 100) &&
+             isValidString('title', 1, 200) &&
+             isValidString('content', 1, 50000);
+    }
+
+    function isValidCategory(data) {
+      return hasRequiredFields(['id', 'name', 'type']) &&
+             isValidString('id', 1, 100) &&
+             isValidString('name', 1, 100) &&
+             data.type in ['project', 'article', 'product'];
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+    
+    // Public collections - anyone can read, only admin can write
+    match /projects/{projectId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidProject(request.resource.data);
+      allow update: if isAdmin() && isValidProject(request.resource.data);
+      allow delete: if isAdmin();
+    }
+    
+    match /services/{serviceId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidService(request.resource.data);
+      allow update: if isAdmin() && isValidService(request.resource.data);
+      allow delete: if isAdmin();
+    }
+    
+    match /articles/{articleId} {
+      allow read: if true;
+      allow create: if (isAdmin() || (isAuthenticated() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'editor')) && isValidArticle(request.resource.data);
+      allow update: if (isAdmin() || (isAuthenticated() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'editor')) && isValidArticle(request.resource.data);
+      allow delete: if isAdmin();
+    }
+    
+    match /products/{productId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidProduct(request.resource.data);
+      allow update: if isAdmin() && isValidProduct(request.resource.data);
+      allow delete: if isAdmin();
+    }
+    
+    match /pages/{pageId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidPage(request.resource.data);
+      allow update: if isAdmin() && isValidPage(request.resource.data);
+      allow delete: if isAdmin();
+    }
+    
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidCategory(request.resource.data);
+      allow update: if isAdmin() && isValidCategory(request.resource.data);
+      allow delete: if isAdmin();
+    }
+    
+    match /socialLinks/{linkId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidSocialLink(request.resource.data);
+      allow update: if isAdmin() && isValidSocialLink(request.resource.data);
+      allow delete: if isAdmin();
+    }
+    
+    match /partners/{partnerId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidPartner(request.resource.data);
+      allow update: if isAdmin() && isValidPartner(request.resource.data);
+      allow delete: if isAdmin();
+    }
+    
+    match /testimonials/{testimonialId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidTestimonial(request.resource.data);
+      allow update: if isAdmin() && isValidTestimonial(request.resource.data);
+      allow delete: if isAdmin();
+    }
+    
+    match /content/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    // Private collections
+    match /media/{assetId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin() && isValidMediaAsset(request.resource.data);
+      allow update: if isAdmin() && isValidMediaAsset(request.resource.data);
+      allow delete: if isAdmin();
+    }
+    
+    match /messages/{messageId} {
+      allow read: if isAdmin();
+      allow create: if isValidMessage(request.resource.data); // Anyone can send a message
+      allow update, delete: if isAdmin();
+    }
+    
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow create: if isAuthenticated() && (request.auth.uid == userId) && isValidUser(request.resource.data) && request.resource.data.role == 'viewer';
+      allow update: if isAdmin() || (isAuthenticated() && request.auth.uid == userId && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']) && isValidUser(request.resource.data));
+    }
+    
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}

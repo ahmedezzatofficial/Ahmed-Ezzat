@@ -1,0 +1,75 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Tajawal:wght@200;300;400;500;700;800;900&family=Cairo:wght@200..1000&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Tajawal", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif, "Cairo";
+  --font-arabic: "Tajawal", sans-serif;
+  --color-navy: #000121;
+  --color-gold: #F2A900;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  
+  body {
+    @apply bg-[#000121] text-white font-sans antialiased selection:bg-[#F2A900] selection:text-[#000121];
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Arabic specific adjustments */
+  [lang="ar"] {
+    font-family: var(--font-arabic);
+    line-height: 1.7;
+    letter-spacing: 0;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply tracking-tight;
+  }
+
+  [lang="ar"] h1, [lang="ar"] h2, [lang="ar"] h3 {
+    @apply tracking-normal;
+    line-height: 1.4;
+    font-weight: 700;
+  }
+}
+
+.glow-gold {
+  box-shadow: 0 0 20px rgba(242, 169, 0, 0.15);
+}
+
+.text-glow-gold {
+  text-shadow: 0 0 10px rgba(242, 169, 0, 0.3);
+}
+
+.glass-card {
+  @apply bg-white/5 backdrop-blur-xl border border-white/10;
+}
+
+.case-study-gradient {
+  background: linear-gradient(to bottom, transparent, rgba(0,0,0,0.8));
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-navy;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-white/10 rounded-full hover:bg-gold/50 transition-colors;
+}
